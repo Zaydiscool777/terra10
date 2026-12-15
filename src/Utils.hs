@@ -103,3 +103,6 @@ intToRect :: (Int, Int) -> Rectangle
 intToRect z =
   let (x', y') = (both %~ fromIntegral . (* tilesLen)) z
   in Rectangle x' y' tilesLen tilesLen
+
+tileToScale :: (Int, Int) -> Vector2
+tileToScale = uncurry V2 . (both %~ fromIntegral . (* tilesLen))

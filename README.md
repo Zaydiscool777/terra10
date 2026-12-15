@@ -1,13 +1,7 @@
-hello there
+how's it going?
 > a platformer in haskell. learning that language rn
 --------------------------------------------------------------
-i have done it: i created a level editor!
-this now automates the process of type a level tilemap by hand.
-you can add, delete, and change tiles on an infinite board using intuitive controls.
-it's pretty simple, but it's still better. it doesn't load from files yet, but
-it does print the LoadData on exit.
-i also added keys that you need to collect before you can go through the portal.
-i plan on adding checkpoints the next time i work on this project!
+...
 
 Controls (main):
 - arrow keys to move
@@ -39,16 +33,4 @@ it is not quite made for all users yet.
 
 ---
 
-here are the keys i added:
-
-![keys. keys. keys.](image.png)
-
-example level in the editor:
-
-![alt text](image-1.png)
-
-the data it prints is:
-
-```hs
-LoadData {_ltiles = [" 7        ","   1      ","  3 5 6  5","1    1155 ","1    21   ","1   1 1   ","14    1   ","1111111   "], _stpos = (2,2)}
-```
+...

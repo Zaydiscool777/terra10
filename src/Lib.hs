@@ -73,7 +73,8 @@ inputted m@(Level l@(LevelData {..}) p) =
     Continue -> m & _LevelData %~ \l' -> l' &
       (player %~ move _lvlnum)
       . (enemies.traversed %~ updenem _lvlnum) . chkenems
-      . (keys %~ filter (not . chkkey (l'^.player)))
+      . (keys %~ filter (not . chkkey l')) -- uh
+      . chkpts
     LevelsEnd -> Main p
     Next -> Level (tolevel (succ _lvlnum)) p
 inputted m = m
@@ -118,28 +119,24 @@ updenem l Enemy {..} =
     f = if flips then 5 else 0 `max` pred _eflipt
 
 chkenems :: LevelData -> LevelData
-chkenems l = if any (chkenem (l^.player)) (l^.enemies) then tolevel (l^.lvlnum) else l
-chkenem :: Player -> Enemy -> Bool
-chkenem p' e' = -- square collision
-  px + pr >= ex
-  && ex + er >= px
-  && py + pr >= ey
-  && ey + er >= py
-  where
-    V2 px py = (p'^.ppos) + (p'^.tvel)
-    V2 ex ey = e'^.epos
-    (pr, er) = (playerRad, enemRad)
+chkenems l = l & if any (chkpsq enemRad (l^.player) . (^.epos)) (l^.enemies)
+  then player.ppos .~ l^.chkpt else id
 
-chkkey :: Player -> V2 Int -> Bool
-chkkey p' e' =
+chkkey :: Integral b => LevelData -> V2 b -> Bool
+chkkey l' = chkpsq tilesLen (l'^.player) . fmap (fromIntegral . (* tilesLen))
+
+chkpts :: LevelData -> LevelData
+chkpts l = case find (chkpsq tilesLen (l'^.player)) [V2 a b | ((a, b), c) <- ixtiles l, c == '8']
+
+chkpsq :: Float -> Player -> Vector2 -> Bool
+chkpsq er p' (V2 ex ey) =
   px + pr >= ex
   && ex + er >= px
   && py + pr >= ey
   && ey + er >= py
   where
     V2 px py = (p'^.ppos) + (p'^.tvel)
-    V2 ex ey = fromIntegral . (* tilesLen) <$> e'
-    (pr, er) = (playerRad, tilesLen)
+    pr = playerRad
 
 chlvl :: LevelData -> Chlvl
 chlvl l = if
@@ -149,21 +146,21 @@ chlvl l = if
   | otherwise -> Next
   where
     at_blocks = [b | b@(x, _) <- ixtiles (l^.lvlnum),
-      (fst . rectTo2V . intToRect) x == (rounded <$> (l^.player.ppos))]
-    rounded = (fromIntegral :: Int -> Float) . (* tilesLen) . (`div` tilesLen) . floor
+      tileToScale x == (rounded <$> (l^.player.ppos))]
+    rounded = (fromIntegral :: Int -> Float) .
+      (* tilesLen) . (`div` tilesLen) . floor
 
 tolevel :: Int -> LevelData
-tolevel l = restart l (startPos l) (startEnems l) (startKeys l)
+tolevel l = restart l (startPos l) (startEnems l) (startKeys l) (startPos l)
 
 startPos :: Int -> Vector2
-startPos l = (+ pure (tilesLen / 2)) . fst . rectTo2V . intToRect
-  $ (load^?!ix l.stpos)
+startPos l = (+ pure (tilesLen / 2)) . tileToScale $ load^?!ix l.stpos
 
 startEnems :: Int -> [Enemy]
 startEnems l =
   [Enemy {_epos = x, _evel = pure 0, _euvel = V2 hvel 0, _eflipt = 0} |
   (ca, d) <- ixtiles l, d `elem` "46",
-  let x = ((+ pure (tilesLen / 2)) . fst . rectTo2V . intToRect) ca,
+  let x = ((+ pure (tilesLen / 2)) . tileToScale) ca,
   let hvel = if d == '6' then -5 else 5]
 
 startKeys :: Int -> [V2 Int]

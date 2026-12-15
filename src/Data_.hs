@@ -121,7 +121,7 @@ load =
       " 11111111111   1 ",
       "           1  1  ",
       "  1 54   5 1   1 ",
-      "  1  1111  1   1 ",
+      "  1  1511  1   1 ",
       "     1231   1  1 ",
       "  1  1 11 61  1  ",
       "  1  1     1   1 ",
@@ -155,8 +155,8 @@ keysint :: [Int]
 keysint = concat [[0, 4, 5, 24, 25, 32, 39, 59, 61, 96],
   [44..57], [65..93], [256..269], [280..284], [290..301], [320..336], [340..348]]
 
-restart :: Int -> Vector2 -> [Enemy] -> [V2 Int] -> LevelData
-restart lvlnum_ ppos_ enemies_ keys_ = LevelData {
+restart :: Int -> Vector2 -> [Enemy] -> [V2 Int] -> Vector2 -> LevelData
+restart lvlnum_ ppos_ enemies_ keys_ chkpt_ = LevelData {
   _player = Player {
     _ppos = ppos_,
     _uvel = V2 0 0,
@@ -165,5 +165,6 @@ restart lvlnum_ ppos_ enemies_ keys_ = LevelData {
   },
   _lvlnum = lvlnum_,
   _enemies = enemies_,
-  _keys = keys_
+  _keys = keys_,
+  _chkpt = chkpt_
 }
