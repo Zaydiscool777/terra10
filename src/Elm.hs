@@ -23,8 +23,8 @@ squaretex l s f =
   loadImage ("./assets/" ++ s ++ ".png") >>= f >>=
   (\p -> imageResize p l l) >>= loadTextureFromImage
 
-startPersistent :: IO Persistent
-startPersistent = do
+init' :: IO Model
+init' = Main <$> do
   let square' = squaretex tilesLen
   let square = flip square' return
   img0 <- squaretex (playerRad * 2) "ball" return
@@ -34,7 +34,8 @@ startPersistent = do
   img4 <- squaretex (enemRad * 2) "enemy" return
   img5 <- square "key"
   img6 <- square "chkpt"
-  return $ Persistent {
+  img7 <- square "spike"
+  return Persistent {
     _ptex = img0,
     _etex = img4,
     _ktex = img5,
@@ -42,12 +43,10 @@ startPersistent = do
       [ ('1', img1),
         ('2', img2),
         ('3', img3),
-        ('8', img6)
+        ('8', img6),
+        ('9', img7)
       ]
   }
-
-init' :: IO Model
-init' = Main <$> startPersistent
 
 tick :: StateT Model IO ()
 tick = do
@@ -102,17 +101,20 @@ view' m = do
       drawkeys _keys (p^.ktex)
       drawplayer (_player^.ppos) (p^.ptex)
       drawenems (map _epos _enemies) (p^.etex)
+      endMode2D
+      drawhud _keys
       return m
     Select i p -> do
       clearBackground lightGray
       x <- drawgui wh i
+      endMode2D
       return case x of
         Left i' -> Select i' p
         Right i' -> Level (tolevel i') p
     Main p -> do
       clearBackground blue
       x <- drawmain wh
+      endMode2D
       return if x then Level (tolevel 0) p else m
-  endMode2D
   endDrawing -- presents frame to user
   return m'

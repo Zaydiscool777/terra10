@@ -52,6 +52,7 @@ isTile k = case k of
   KeySix -> Just '6'
   KeySeven -> Just '7'
   KeyEight -> Just '8'
+  KeyNine -> Just '9'
   _ -> Nothing
 
 init' :: IO EdModel
@@ -70,6 +71,7 @@ init' = do
   img6 <- square' "enemy" imageFlipHorizontal
   img7 <- square "key"
   img8 <- square "chkpt"
+  img9 <- square "spike"
   imgcur <- squaretex (tilesLen `div` 2) "cursor" return
   let
     tex = M.fromList [
@@ -80,7 +82,8 @@ init' = do
       ('5', img5),
       ('6', img6),
       ('7', img7),
-      ('8', img8)]
+      ('8', img8),
+      ('9', img9)]
   return EdModel {
     _field = Field
       (Cursor (V2 0 0))

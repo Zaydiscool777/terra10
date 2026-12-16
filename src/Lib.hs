@@ -19,7 +19,7 @@ import Control.Lens
   (Field1 (_1), Field2 (_2), Field3 (_3),
   (%~), (&), (.~), (^.), (^?!),
   itoList, traversed, ix)
-import Control.Monad (forM_)
+import Control.Monad (forM_, unless)
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe)
 import Linear (R1 (_x), R2 (_y), V2 (V2))
@@ -39,6 +39,9 @@ drawenems v' i = forM_ v' \v -> drawTextureV i (v - pure enemRad) white
 
 drawkeys :: [V2 Int] -> Texture -> IO ()
 drawkeys v' i = forM_ v' \v -> drawTextureV i (fromIntegral . (* tilesLen) <$> v) white
+
+drawhud :: [a] -> IO ()
+drawhud x = unless (null x) $ drawText ("keys: " ++ show (length x)) 20 20 25 black
 
 drawgui :: Vector2 -> Int -> IO (Either Int Int)
 drawgui (V2 w h) s = do
@@ -75,6 +78,7 @@ inputted m@(Level l@(LevelData {..}) p) =
       . (enemies.traversed %~ updenem _lvlnum)
       . chkenems
       . chkfall _lvlnum
+      . chkspks _lvlnum
       . (keys %~ filter (not . chkkey l')) -- uh
       . chkpts _lvlnum
     LevelsEnd -> Main p
@@ -126,16 +130,20 @@ chkenems l = applyItWhen killpl l $
 
 chkfall :: Int -> LevelData -> LevelData
 chkfall n l = applyItWhen killpl l $
-  l^.player.ppos._y > fromIntegral ((length (tiles !! n) + 5) * tilesLen)
+  l^.player.ppos._y > fromIntegral
+    ((length (tiles !! n) + 5) * tilesLen)
 
-chkkey :: Integral b => LevelData -> V2 b -> Bool
+chkspks :: Int -> LevelData -> LevelData
+chkspks n l = applyItWhen killpl l $
+  any (chkpsq tilesLen (l^.player) . tileToScale) [x | (x, '9') <- ixtiles n]
+
+chkkey :: Integral a => LevelData -> V2 a -> Bool
 chkkey l' = chkpsq tilesLen (l'^.player) . fmap (fromIntegral . (* tilesLen))
 
 chkpts :: Int -> LevelData -> LevelData
 chkpts n l = l &
   case find (chkpsq tilesLen (l^.player))
-  [fromIntegral . (* tilesLen) <$> V2 a b
-  | ((a, b), c) <- ixtiles n, c == '8'] of
+  [tileToScale x | (x, '8') <- ixtiles n] of
     Nothing -> id
     Just x -> chkpt .~ (tilesLen / 2) + x
 
@@ -146,7 +154,7 @@ chkpsq er p' (V2 ex ey) =
   && py + pr >= ey
   && ey + er >= py
   where
-    V2 px py = (p'^.ppos) + (p'^.tvel)
+    V2 px py = p'^.ppos + p'^.tvel
     pr = playerRad
 
 killpl :: LevelData -> LevelData
@@ -159,16 +167,14 @@ chlvl l = if
   | succ (l^.lvlnum) >= length tiles -> LevelsEnd
   | otherwise -> Next
   where
-    at_blocks = [b | b@(x, c) <- ixtiles (l^.lvlnum),
-      c == '2', tileToScale x == (rounded <$> (l^.player.ppos))]
-    rounded = (fromIntegral :: Int -> Float) .
-      (* tilesLen) . (`div` tilesLen) . floor
+    at_blocks = [b | b@(x, '2') <- ixtiles (l^.lvlnum),
+      chkpsq tilesLen (l^.player) (tileToScale x)]
 
 tolevel :: Int -> LevelData
 tolevel = restart <*> startPos <*> startEnems <*> startKeys
 
 startPos :: Int -> Vector2
-startPos l = (+ pure (tilesLen / 2)) . tileToScale $ load^?!ix l.stpos
+startPos l = (+ (tilesLen / 2)) . tileToScale $ load^?!ix l.stpos
 
 startEnems :: Int -> [Enemy]
 startEnems l =
@@ -178,7 +184,7 @@ startEnems l =
   let hvel = if d == '6' then -5 else 5]
 
 startKeys :: Int -> [V2 Int]
-startKeys l = [V2 a b | ((a, b), c) <- ixtiles l, c == '7']
+startKeys l = [V2 a b | ((a, b), '7') <- ixtiles l]
 
 ixtiles :: Int -> [((Int, Int), Char)]
 ixtiles l = [((c, a), d) |
