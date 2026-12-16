@@ -23,7 +23,7 @@ import Control.Monad (forM_)
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe)
 import Linear (R1 (_x), R2 (_y), V2 (V2))
-import Data.List ((!?))
+import Data.List ((!?), find)
 
 -- thanks to https://discord.com/users/1276891525451743295
 drawtiles :: Int -> M.Map Char Texture -> IO ()
@@ -72,9 +72,11 @@ inputted m@(Level l@(LevelData {..}) p) =
   case chlvl l of
     Continue -> m & _LevelData %~ \l' -> l' &
       (player %~ move _lvlnum)
-      . (enemies.traversed %~ updenem _lvlnum) . chkenems
+      . (enemies.traversed %~ updenem _lvlnum)
+      . chkenems
+      . chkfall _lvlnum
       . (keys %~ filter (not . chkkey l')) -- uh
-      . chkpts
+      . chkpts _lvlnum
     LevelsEnd -> Main p
     Next -> Level (tolevel (succ _lvlnum)) p
 inputted m = m
@@ -115,18 +117,27 @@ updenem l Enemy {..} =
     t1 = (_euvel + V2 0 1 +) $ _evel & _x %~ (* 0.7)
     (p', v', _) = foldr block (_epos, t1, False) l'
     flips = (v'^._x) == 0 && _eflipt == 0
-    v'' = _euvel & if flips then _x %~ negate else id
+    v'' = applyItWhen (_x %~ negate) _euvel flips
     f = if flips then 5 else 0 `max` pred _eflipt
 
 chkenems :: LevelData -> LevelData
-chkenems l = l & if any (chkpsq enemRad (l^.player) . (^.epos)) (l^.enemies)
-  then player.ppos .~ l^.chkpt else id
+chkenems l = applyItWhen killpl l $
+  any (chkpsq enemRad (l^.player) . (^.epos)) (l^.enemies)
+
+chkfall :: Int -> LevelData -> LevelData
+chkfall n l = applyItWhen killpl l $
+  l^.player.ppos._y > fromIntegral ((length (tiles !! n) + 5) * tilesLen)
 
 chkkey :: Integral b => LevelData -> V2 b -> Bool
 chkkey l' = chkpsq tilesLen (l'^.player) . fmap (fromIntegral . (* tilesLen))
 
-chkpts :: LevelData -> LevelData
-chkpts l = case find (chkpsq tilesLen (l'^.player)) [V2 a b | ((a, b), c) <- ixtiles l, c == '8']
+chkpts :: Int -> LevelData -> LevelData
+chkpts n l = l &
+  case find (chkpsq tilesLen (l^.player))
+  [fromIntegral . (* tilesLen) <$> V2 a b
+  | ((a, b), c) <- ixtiles n, c == '8'] of
+    Nothing -> id
+    Just x -> chkpt .~ (tilesLen / 2) + x
 
 chkpsq :: Float -> Player -> Vector2 -> Bool
 chkpsq er p' (V2 ex ey) =
@@ -138,20 +149,23 @@ chkpsq er p' (V2 ex ey) =
     V2 px py = (p'^.ppos) + (p'^.tvel)
     pr = playerRad
 
+killpl :: LevelData -> LevelData
+killpl l = l & player.ppos .~ l^.chkpt
+
 chlvl :: LevelData -> Chlvl
 chlvl l = if
   | not $ null (l^.keys) -> Continue
-  | not $ any ((== '2') . snd) at_blocks -> Continue
+  | null at_blocks -> Continue
   | succ (l^.lvlnum) >= length tiles -> LevelsEnd
   | otherwise -> Next
   where
-    at_blocks = [b | b@(x, _) <- ixtiles (l^.lvlnum),
-      tileToScale x == (rounded <$> (l^.player.ppos))]
+    at_blocks = [b | b@(x, c) <- ixtiles (l^.lvlnum),
+      c == '2', tileToScale x == (rounded <$> (l^.player.ppos))]
     rounded = (fromIntegral :: Int -> Float) .
       (* tilesLen) . (`div` tilesLen) . floor
 
 tolevel :: Int -> LevelData
-tolevel l = restart l (startPos l) (startEnems l) (startKeys l) (startPos l)
+tolevel = restart <*> startPos <*> startEnems <*> startKeys
 
 startPos :: Int -> Vector2
 startPos l = (+ pure (tilesLen / 2)) . tileToScale $ load^?!ix l.stpos

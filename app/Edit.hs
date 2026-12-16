@@ -51,6 +51,7 @@ isTile k = case k of
   KeyFive -> Just '5'
   KeySix -> Just '6'
   KeySeven -> Just '7'
+  KeyEight -> Just '8'
   _ -> Nothing
 
 init' :: IO EdModel
@@ -68,6 +69,7 @@ init' = do
   img5 <- square' "wall" (`imageColorTint` red)
   img6 <- square' "enemy" imageFlipHorizontal
   img7 <- square "key"
+  img8 <- square "chkpt"
   imgcur <- squaretex (tilesLen `div` 2) "cursor" return
   let
     tex = M.fromList [
@@ -77,8 +79,9 @@ init' = do
       ('4', img4),
       ('5', img5),
       ('6', img6),
-      ('7', img7)]
-  return $ EdModel {
+      ('7', img7),
+      ('8', img8)]
+  return EdModel {
     _field = Field
       (Cursor (V2 0 0))
       (M.singleton (0, 0) '3'),
@@ -114,7 +117,8 @@ lookupKey val = M.foldrWithKey go [] where
     else found
 
 toLoad :: Field -> Maybe LoadData
-toLoad (Field _ g) = LoadData g'' <$> listToMaybe (lookupKey '3' g')
+toLoad (Field _ g) =
+  LoadData g'' <$> listToMaybe (lookupKey '3' g')
   where
     keys_ = M.keys g
     minx = minimum (map fst keys_)

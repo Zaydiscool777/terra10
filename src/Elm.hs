@@ -17,7 +17,6 @@ import Control.Lens ((%~), (&), (.~), (^.), (^?))
 import Control.Monad.State (MonadIO (liftIO), MonadState (get, put), StateT)
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe)
-import Data.List ((!?))
 
 squaretex :: Int -> String -> (Image -> IO Image) -> IO Texture
 squaretex l s f =
@@ -34,6 +33,7 @@ startPersistent = do
   img3 <- square "sportal"
   img4 <- squaretex (enemRad * 2) "enemy" return
   img5 <- square "key"
+  img6 <- square "chkpt"
   return $ Persistent {
     _ptex = img0,
     _etex = img4,
@@ -41,7 +41,8 @@ startPersistent = do
     _tiletex = M.fromList
       [ ('1', img1),
         ('2', img2),
-        ('3', img3)
+        ('3', img3),
+        ('8', img6)
       ]
   }
 
@@ -97,14 +98,11 @@ view' m = do
       beginMode2D (Camera2D 
         -(_player^.ppos) ((/ -2) <$> wh)
         0 1)
-      case tiles !? _lvlnum of
-        Nothing -> return $ Main p
-        Just _ -> do
-          drawtiles _lvlnum (p^.tiletex)
-          drawkeys _keys (p^.ktex)
-          drawplayer (_player^.ppos) (p^.ptex)
-          drawenems (map _epos _enemies) (p^.etex)
-          return m
+      drawtiles _lvlnum (p^.tiletex)
+      drawkeys _keys (p^.ktex)
+      drawplayer (_player^.ppos) (p^.ptex)
+      drawenems (map _epos _enemies) (p^.etex)
+      return m
     Select i p -> do
       clearBackground lightGray
       x <- drawgui wh i

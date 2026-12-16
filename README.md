@@ -22,6 +22,7 @@ How to run (main): it's an elf executable, so on linux:
 - decompress using `unzip`
 - `chmod +x` the executable
 - `./[file]` the executable
+
 note: that is a dash not a dot
 
 for the editor, I insist that you build from source.
@@ -32,5 +33,21 @@ it is not quite made for all users yet.
 - it would probably already have the `+x` flag on!
 
 ---
+the checkpoint image is used from Scratch under: Creative Commons Attribution-Share Alike 2.0 Generic
+
+things i have added since the beginning:
+- player
+- tilemap
+- wall collision
+- end portal
+- levels
+- level menu
+- main menu
+- start portal
+- enemies
+- enemy walls (walls only enemies use)
+- flipped enemies
+- keys
+- checkpoints
 
 ...

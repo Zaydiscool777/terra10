@@ -70,10 +70,10 @@ data Field = Field Cursor (Map (Int, Int) Char) deriving Show
 makeLenses ''Field
 instance Field1 Field Field Cursor Cursor where
   _1 :: Lens' Field Cursor
-  _1 f (Field a b) = fmap (`Field` b) (f a)
+  _1 f (Field a b) = (`Field` b) <$> f a
 instance Field2 Field Field (Map (Int, Int) Char) (Map (Int, Int) Char) where
   _2 :: Lens' Field (Map (Int, Int) Char)
-  _2 f (Field a b) = fmap (Field a) (f b)
+  _2 f (Field a b) = Field a <$> f b
 
 data EdModel = EdModel {
   _field :: Field,

@@ -85,6 +85,9 @@ funcMaybe = fromMaybe id
 appMaybe :: Maybe p -> p -> p
 appMaybe = flip fromMaybe
 
+applyItWhen :: (a -> a) -> a -> Bool -> a
+applyItWhen f x b = if b then f x else x
+
 -- lesser utils
 
 tilClose :: StateT m IO () -> StateT m IO ()
