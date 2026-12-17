@@ -40,7 +40,8 @@ init' = Main <$> do
     _etex = img4,
     _ktex = img5,
     _tiletex = M.fromList
-      [ ('1', img1),
+      [
+        ('1', img1),
         ('2', img2),
         ('3', img3),
         ('8', img6),

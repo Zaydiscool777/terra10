@@ -86,4 +86,4 @@ data Direction =
   | Down
   | Left'
   | Right'
-  deriving (Bounded, Enum)
+  deriving (Bounded, Enum)   

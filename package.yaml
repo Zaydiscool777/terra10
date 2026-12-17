@@ -26,6 +26,8 @@ dependencies:
 - mtl
 - lens
 - containers
+- directory
+# - megaparsec
 
 ghc-options:
 - -Wall
@@ -67,3 +69,10 @@ executables:
     - -rtsopts
     - -with-rtsopts=-N
     - -main-is Edit.main
+  klein-exe:
+    main: Klein.hs
+    source-dirs:
+    - app
+    - src
+    ghc-options:
+    - -main-is Klein.main

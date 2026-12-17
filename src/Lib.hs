@@ -23,7 +23,8 @@ import Control.Monad (forM_, unless)
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe)
 import Linear (R1 (_x), R2 (_y), V2 (V2))
-import Data.List ((!?), find)
+import Data.List ((!?), find, uncons)
+import Text.Read (readMaybe)
 
 -- thanks to https://discord.com/users/1276891525451743295
 drawtiles :: Int -> M.Map Char Texture -> IO ()
@@ -191,3 +192,12 @@ ixtiles l = [((c, a), d) |
   let row = fromMaybe [] (tiles !? l),
   (a, b) <- itoList row, -- a is column number
   (c, d) <- itoList b]
+
+readLoad :: String -> Maybe LoadData
+readLoad inp = do
+  (s, x) <- uncons (lines inp)
+  s' <- readMaybe s
+  return LoadData {
+    _ltiles = x,
+    _stpos = s'
+  }

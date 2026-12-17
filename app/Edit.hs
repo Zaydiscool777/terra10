@@ -4,6 +4,7 @@ module Edit (main) where
 import Utils
 import Types
 import Data_
+import Lib (readLoad)
 
 import Raylib.Core
 import Raylib.Core.Textures
@@ -55,8 +56,8 @@ isTile k = case k of
   KeyNine -> Just '9'
   _ -> Nothing
 
-init' :: IO EdModel
-init' = do
+init' :: LoadData -> IO EdModel
+init' l = do
   let
     squaretex l s f =
       loadImage ("./assets/" ++ s ++ ".png") >>= f >>=
@@ -87,20 +88,25 @@ init' = do
   return EdModel {
     _field = Field
       (Cursor (V2 0 0))
-      (M.singleton (0, 0) '3'),
+      (l^.ltiles.to ixtiles'),
     _edttex = tex,
     _ctex = imgcur
   }
 
 main :: IO ()
 main = do
+  s <- getLine
+  let file = "levels/" ++ s ++ ".txt"
+  d' <- readFile file
+  l <- liftMaybe (ltiles pure =<< readLoad d')
   setTargetFPS 30
   window <- initWindow 1000 1000 "game"
-  init'' <- init'
+  init'' <- init' l
   x <- execStateT (tilClose tick) init''
   closeWindow (Just window)
-  putStrLn ""
-  putStrLn $ maybe "aw shucks." show $ toLoad $ x^.field
+  case toLoad (x^.field) of
+    Nothing -> return ()
+    Just res -> writeFile file (writeLoad res)
 
 moveCursor :: Direction -> Cursor -> Cursor
 moveCursor (review _DirVec -> v) (Cursor c) = Cursor (c + v)
@@ -141,3 +147,12 @@ view' (EdModel (Field (Cursor v) f) p c) = do
         (fromIntegral . (* tilesLen) <$> v') white
       Nothing -> return ()
   drawTextureV c (fromIntegral . (* tilesLen) <$> v) white
+
+ixtiles' :: [[Char]] -> M.Map (Int, Int) Char
+ixtiles' l = M.fromList
+  [((c, a), d) |
+  (a, b) <- itoList l,
+  (c, d) <- itoList b]
+
+writeLoad :: LoadData -> String
+writeLoad l = unlines $ show (l^.stpos) : l^.ltiles

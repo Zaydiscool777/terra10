@@ -40,6 +40,7 @@ library
   build-depends:
       base
     , containers
+    , directory
     , h-raylib
     , lens
     , linear
@@ -49,6 +50,7 @@ library
 executable edit-exe
   main-is: Edit.hs
   other-modules:
+      Klein
       Main
       Data_
       Elm
@@ -65,6 +67,34 @@ executable edit-exe
   build-depends:
       base
     , containers
+    , directory
+    , h-raylib
+    , lens
+    , linear
+    , mtl
+  default-language: Haskell2010
+
+executable klein-exe
+  main-is: Klein.hs
+  other-modules:
+      Edit
+      Main
+      Data_
+      Elm
+      Lib
+      Types
+      Utils
+      Paths_terra
+  autogen-modules:
+      Paths_terra
+  hs-source-dirs:
+      app
+      src
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -fwrite-ide-info -Wno-unused-do-bind -main-is Klein.main
+  build-depends:
+      base
+    , containers
+    , directory
     , h-raylib
     , lens
     , linear
@@ -75,6 +105,7 @@ executable terra-exe
   main-is: Main.hs
   other-modules:
       Edit
+      Klein
       Data_
       Elm
       Lib
@@ -90,6 +121,7 @@ executable terra-exe
   build-depends:
       base
     , containers
+    , directory
     , h-raylib
     , lens
     , linear
