@@ -1,8 +1,6 @@
 {-# LANGUAGE RankNTypes #-}
 module Gen where
 
-import Utils
-
 import Control.Lens
 import Data.List (transpose)
 import System.Random

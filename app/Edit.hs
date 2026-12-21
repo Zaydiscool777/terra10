@@ -32,10 +32,8 @@ tick = do
     w <- getScreenWidth
     h <- getScreenHeight
     let wh = fromIntegral <$> V2 w h
-    beginMode2D $ smoothCamera
-      (-((* tilesLen) . fromIntegral <$> 
-        (s^.field._1._Cursor))
-      + ((/ 2) <$> wh)) (s^.edcampos)
+    let cur = (* tilesLen) . fromIntegral <$> (s^.field._1._Cursor)
+    beginMode2D $ smoothCamera (cur - ((/ 2) <$> wh)) (s^.edcampos)
     view' s
     endMode2D
     endDrawing
