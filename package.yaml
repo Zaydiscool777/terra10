@@ -28,6 +28,7 @@ dependencies:
 - containers
 - directory
 # - megaparsec
+- random
 
 ghc-options:
 - -Wall
@@ -69,10 +70,13 @@ executables:
     - -rtsopts
     - -with-rtsopts=-N
     - -main-is Edit.main
-  klein-exe:
-    main: Klein.hs
+  gen-exe:
+    main: Gen.hs
     source-dirs:
     - app
     - src
     ghc-options:
-    - -main-is Klein.main
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    - -main-is Gen.main

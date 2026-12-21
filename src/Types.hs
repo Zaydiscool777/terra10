@@ -1,10 +1,12 @@
 {-# LANGUAGE TemplateHaskell, FlexibleInstances, MultiParamTypeClasses, InstanceSigs #-}
 module Types where
 
-import Control.Lens (makeLenses, makePrisms, Field1(..), Field2(..), Lens')
-import Data.Map (Map)
 import Raylib.Types.Core (KeyboardKey, Vector2)
 import Raylib.Types.Core.Textures (Texture)
+import Raylib.Types (Camera2D)
+
+import Control.Lens (makeLenses, makePrisms, Field1(..), Field2(..), Lens')
+import Data.Map (Map)
 import Linear (V2)
 
 data Player = Player {
@@ -23,11 +25,19 @@ data Enemy = Enemy {
 } deriving Show
 makeLenses ''Enemy
 
+data LoadData = LoadData {
+  _ltiles :: [[Char]],
+  _stpos :: (Int, Int)
+} deriving Show
+makeLenses ''LoadData
+makePrisms ''LoadData
+
 data Persistent = Persistent { 
   _ptex :: Texture,
   _etex :: Texture,
   _ktex :: Texture,
-  _tiletex :: Map Char Texture
+  _tiletex :: Map Char Texture,
+  _levels :: [LoadData]
 } deriving Show
 makeLenses ''Persistent
 
@@ -36,32 +46,23 @@ data LevelData = LevelData {
   _enemies :: [Enemy],
   _lvlnum :: Int,
   _keys :: [V2 Int],
-  _chkpt :: Vector2
+  _chkpt :: Vector2,
+  _tilemap :: [[Char]],
+  _campos :: Camera2D
 } deriving Show
 makeLenses ''LevelData
-
-data LoadData = LoadData {
-  _ltiles :: [[Char]],
-  _stpos :: (Int, Int)
-} deriving Show
-makeLenses ''LoadData
-makePrisms ''LoadData
 
 data Model =
   Level LevelData Persistent
   | Select Int Persistent
-  | Main Persistent deriving Show
+  | MainM Persistent
+  | Pause LevelData Persistent
+  deriving Show
 makePrisms ''Model
 
-data Action =
-  AStart
-  | AEnd
-  | AKey KeyboardKey
+data Action = AStart | AEnd | AKey KeyboardKey
 
-data Chlvl =
-  Next
-  | LevelsEnd
-  | Continue
+data Chlvl = Next | LevelsEnd | Continue
 
 newtype Cursor = Cursor (V2 Int) deriving Show
 makePrisms ''Cursor
@@ -78,12 +79,9 @@ instance Field2 Field Field (Map (Int, Int) Char) (Map (Int, Int) Char) where
 data EdModel = EdModel {
   _field :: Field,
   _edttex :: Map Char Texture,
-  _ctex :: Texture}
+  _ctex :: Texture,
+  _edcampos :: Camera2D
+}
 makeLenses ''EdModel
 
-data Direction =
-  Up
-  | Down
-  | Left'
-  | Right'
-  deriving (Bounded, Enum)   
+data Direction = Up | Down | Left' | Right' deriving (Bounded, Enum)

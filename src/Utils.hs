@@ -1,14 +1,15 @@
 {-# LANGUAGE BlockArguments, LambdaCase, RankNTypes, LexicalNegation #-}
 module Utils where
 
+import Types
+
+import Raylib.Core
+import Raylib.Types.Core
+
 import Control.Monad
 import Control.Monad.State
 import Data.Bifunctor
-import Data_
 import Linear
-import Raylib.Core
-import Raylib.Types.Core
-import Types
 import Control.Applicative
 import Data.Maybe
 import Control.Lens
@@ -45,10 +46,12 @@ persistent = lens g s
   where
     g (Level _ p) = p
     g (Select _ p) = p
-    g (Main p) = p
+    g (MainM p) = p
+    g (Pause _ p) = p
     s (Level ld _) p = Level ld p
     s (Select i _) p = Select i p
-    s (Main _) p = Main p
+    s (MainM _) p = MainM p
+    s (Pause ld _) p = Pause ld p
 
 enumPrism :: (Eq s, Bounded a, Enum a) => (a -> s) -> Prism' s a
 enumPrism inject = prism' inject (`lookup` table)
@@ -56,7 +59,7 @@ enumPrism inject = prism' inject (`lookup` table)
     table = [(inject b, b) | b <- [minBound..maxBound]]
 
 _LevelData :: Traversal' Model LevelData
-_LevelData = _Level . _1
+_LevelData = failing (_Level . _1) (_Pause . _1)
 
 lp :: Traversal' Model Player
 lp = _LevelData . player
@@ -109,3 +112,15 @@ intToRect z =
 
 tileToScale :: (Int, Int) -> Vector2
 tileToScale = uncurry V2 . (both %~ fromIntegral . (* tilesLen))
+
+-- was in: Data_
+playerRad, tilesLen, enemRad, playerVel, playerJump :: Num a => a
+playerRad = 15
+tilesLen = 50
+enemRad = playerRad
+playerVel = 7
+playerJump = 20
+
+keysint :: [Int]
+keysint = concat [[0, 4, 5, 24, 25, 32, 39, 59, 61, 96],
+  [44..57], [65..93], [256..269], [280..284], [290..301], [320..336], [340..348]]

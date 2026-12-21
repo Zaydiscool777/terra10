@@ -39,6 +39,13 @@ packages:
       size: 2954
   original:
     hackage: containers-0.7
+- completed:
+    hackage: random-1.3.1@sha256:f64d1dbe08731d1b34fa604d6581f82d3b950b96be407b94fb542b166200ab28,6219
+    pantry-tree:
+      sha256: 6d81885e6791c3e42a4e4c08be1258d49bc23aa26ad2b53727d1c387f13666d3
+      size: 1667
+  original:
+    hackage: random-1.3.1
 snapshots:
 - completed:
     sha256: f139fd3b951e8b16a316f4a5415e1cdbf1eba392409d1f253e7d5a0069a4b3fa

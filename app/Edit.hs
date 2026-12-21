@@ -3,8 +3,7 @@ module Edit (main) where
 
 import Utils
 import Types
-import Data_
-import Lib (readLoad)
+import Lib (readLoad, smoothCamera)
 
 import Raylib.Core
 import Raylib.Core.Textures
@@ -21,7 +20,7 @@ import Linear
 tick :: StateT EdModel IO ()
 tick = do
   k <- liftIO getKeyPressed
-  case k ^? _DirKey of
+  case k^?_DirKey of
     Just k' -> field._1 %= moveCursor k'
     Nothing -> case isTile k of
       Just k' -> field %= putCursor k'
@@ -33,9 +32,10 @@ tick = do
     w <- getScreenWidth
     h <- getScreenHeight
     let wh = fromIntegral <$> V2 w h
-    beginMode2D (Camera2D
-      -((* tilesLen) . fromIntegral <$> (s^.field._1._Cursor))
-      ((/ -2) <$> wh) 0 1)
+    beginMode2D $ smoothCamera
+      (-((* tilesLen) . fromIntegral <$> 
+        (s^.field._1._Cursor))
+      + ((/ 2) <$> wh)) (s^.edcampos)
     view' s
     endMode2D
     endDrawing
@@ -59,9 +59,9 @@ isTile k = case k of
 init' :: LoadData -> IO EdModel
 init' l = do
   let
-    squaretex l s f =
+    squaretex l' s f =
       loadImage ("./assets/" ++ s ++ ".png") >>= f >>=
-      (\p -> imageResize p l l) >>= loadTextureFromImage
+      (\p -> imageResize p l' l') >>= loadTextureFromImage
     square' = squaretex tilesLen
     square = flip square' return
   img1 <- square "wall"
@@ -90,7 +90,8 @@ init' l = do
       (Cursor (V2 0 0))
       (l^.ltiles.to ixtiles'),
     _edttex = tex,
-    _ctex = imgcur
+    _ctex = imgcur,
+    _edcampos = Camera2D (V2 0 0) (V2 0 0) 0 1
   }
 
 main :: IO ()
@@ -140,12 +141,9 @@ toLoad (Field _ g) =
       | r <- [0..maxx]] | c <- [0..maxy]]
 
 view' :: EdModel -> IO ()
-view' (EdModel (Field (Cursor v) f) p c) = do
-  iforM_ f \(uncurry V2 -> v') i' ->
-    case M.lookup i' p of
-      Just tex -> drawTextureV tex
-        (fromIntegral . (* tilesLen) <$> v') white
-      Nothing -> return ()
+view' (EdModel (Field (Cursor v) f) p c _) = do
+  iforM_ (M.compose p f) \(uncurry V2 -> v') tex ->
+    drawTextureV tex (fromIntegral . (* tilesLen) <$> v') white
   drawTextureV c (fromIntegral . (* tilesLen) <$> v) white
 
 ixtiles' :: [[Char]] -> M.Map (Int, Int) Char
