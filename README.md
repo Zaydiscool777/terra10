@@ -11,6 +11,10 @@ it is also a lot bigger than enemies.
 there is also a pause menu now, so you can take a break
 in the middle of a long level (although the levels provided aren't that long!).
 
+it seems i haven't added checkpoints yet, so now i have added those.
+when you die, the game now uses an extra item in LevelData, chkpt.
+this allows the use of checkpoints in the game, rather than just the start position.
+
 finally, there has also been an update to the level editor.
 now, instead of printing the load data, it saves it to a file.
 this also allows it to read from files, allowing levels to be saved and loaded.
